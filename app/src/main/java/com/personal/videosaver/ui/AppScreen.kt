@@ -447,7 +447,7 @@ private fun statusVisual(status: TaskStatus): StatusVisual = when (status) {
     TaskStatus.QUEUED -> StatusVisual("等待中", AppColors.Muted, Icons.Rounded.HourglassEmpty)
     TaskStatus.RESOLVING -> StatusVisual("解析中", AppColors.Mint, Icons.Rounded.Sync)
     TaskStatus.DOWNLOADING -> StatusVisual("下载中", AppColors.Mint, Icons.Rounded.Download)
-    TaskStatus.SAVING -> StatusVisual("写入相册", AppColors.Coral, Icons.Rounded.Folder)
+    TaskStatus.SAVING -> StatusVisual("写入相册", AppColors.Mint, Icons.Rounded.Folder)
     TaskStatus.AWAITING_SELECTION -> StatusVisual("选择图片", AppColors.Warning, Icons.Rounded.PhotoLibrary)
     TaskStatus.COMPLETED -> StatusVisual("已完成", AppColors.Success, Icons.Rounded.CheckCircle)
     TaskStatus.FAILED -> StatusVisual("失败", AppColors.Error, Icons.Rounded.ErrorOutline)
@@ -708,20 +708,20 @@ private fun TaskCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(13.dp))
-                    .background(AppColors.Coral.copy(alpha = 0.08f))
+                    .background(AppColors.Mint.copy(alpha = 0.08f))
                     .padding(horizontal = 11.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     Icons.Rounded.FolderOpen,
                     null,
-                    tint = AppColors.Coral,
+                    tint = AppColors.Mint,
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(7.dp))
                 Text(
                     "正在写入相册 Movies/Douyin，请稍候…",
-                    color = AppColors.Coral,
+                    color = AppColors.Mint,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                 )
