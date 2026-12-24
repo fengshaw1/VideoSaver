@@ -124,7 +124,6 @@ fun AppScreen(viewModel: AppViewModel) {
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            item(key = "header") { Header() }
             item(key = "input") {
                 InputCard(
                     input = input,
@@ -217,43 +216,6 @@ fun AppScreen(viewModel: AppViewModel) {
                 },
             )
         }
-    }
-}
-
-@Composable
-private fun Header() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(AppColors.Mint),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = "ANDROID · 自用工具",
-                color = AppColors.Mint,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.4.sp,
-            )
-        }
-        Text(
-            text = "把喜欢的视频和图片\n稳稳存进相册",
-            color = AppColors.Text,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontWeight = FontWeight.ExtraBold,
-                lineHeight = 37.sp,
-                letterSpacing = (-0.4).sp,
-            ),
-        )
-        Text(
-            text = "粘贴抖音分享链接；视频直接下载，图文作品可以逐张挑选图片。",
-            color = AppColors.Muted,
-            fontSize = 14.sp,
-            lineHeight = 22.sp,
-        )
     }
 }
 
