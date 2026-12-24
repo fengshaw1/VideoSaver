@@ -21,6 +21,7 @@ import com.personal.videosaver.data.TaskStore
 import com.personal.videosaver.data.UserFacingException
 import com.personal.videosaver.data.VideoInfo
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -417,7 +418,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         _notice.value = "识别到图文作品，共 ${info.images.size} 张图片，请在任务里选择要保存的图片"
                     }
                 }
-                is VideoInfo -> processVideoTask(taskId, info)
+                is VideoInfo -> runVideoWithRetry(taskId, info)
             }
         } catch (e: CancellationException) {
             markCanceled(taskId)
@@ -509,6 +510,44 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
         }
+    }
+
+    /**
+     * Transient failures (network blips, CDN rate limits, a busy MediaStore) used to surface
+     * as a short "失败" state and then succeed on the next manual retry. Retry them silently
+     * a couple of times first so the task simply finishes instead of flashing an error.
+     */
+    private suspend fun runVideoWithRetry(taskId: String, info: VideoInfo) {
+        var attempt = 0
+        while (true) {
+            try {
+                processVideoTask(taskId, info)
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (cancelRequested || attempt >= MAX_VIDEO_AUTO_RETRIES || !isTransientVideoError(e)) {
+                    throw e
+                }
+                attempt++
+                updateTask(taskId, persist = false) {
+                    it.copy(
+                        status = TaskStatus.DOWNLOADING,
+                        message = "下载中断，正在自动重试（$attempt/$MAX_VIDEO_AUTO_RETRIES）…",
+                    )
+                }
+                currentCoroutineContext().ensureActive()
+                delay(AUTO_RETRY_DELAY_MS * attempt)
+            }
+        }
+    }
+
+    private fun isTransientVideoError(error: Exception): Boolean = when {
+        // Missing album permission will never succeed by retrying.
+        error is UserFacingException && error.cause is SecurityException -> false
+        error is UserFacingException -> true
+        error is IOException -> true
+        else -> false
     }
 
     private suspend fun processImageTask(taskId: String, info: ImagePostInfo) {
@@ -681,5 +720,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun requestPersist() {
         persistence.trySend(_tasks.value.toList())
+    }
+
+    private companion object {
+        const val MAX_VIDEO_AUTO_RETRIES = 2
+        const val AUTO_RETRY_DELAY_MS = 1500L
     }
 }
