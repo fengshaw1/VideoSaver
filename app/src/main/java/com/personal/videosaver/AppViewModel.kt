@@ -67,6 +67,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val store = TaskStore(File(application.filesDir, "queue.json"))
     private val persistence = Channel<List<DownloadTask>>(Channel.CONFLATED)
+    // CONFLATED wake signal: enqueues send before checking the worker, so a worker about to
+    // park on this channel still sees the request. This removes the old exit-then-restart race
+    // where two workers could both claim the same task (one failed instantly while the other
+    // finished, briefly flashing "失败" before "已完成").
+    private val wake = Channel<Unit>(Channel.CONFLATED)
 
     private val workerLock = Any()
     private var worker: Job? = null
@@ -331,14 +336,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun ensureWorker() {
+        wake.trySend(Unit)
         synchronized(workerLock) {
             if (worker?.isActive == true) return
             worker = viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    drainQueue()
+                    // The worker parks here while the queue is empty instead of exiting, so
+                    // there is never a window where an enqueue can race with a restart.
+                    for (tick in wake) drainQueue()
                 } finally {
                     synchronized(workerLock) { worker = null }
-                    if (_tasks.value.any { it.status == TaskStatus.QUEUED }) ensureWorker()
                 }
             }
         }
@@ -353,16 +360,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun processTask(taskId: String) {
-        val task = _tasks.value.firstOrNull { it.id == taskId } ?: return
+        // Atomically claim the task by moving QUEUED -> RESOLVING. If the state is anything
+        // else, another worker already owns (or finished) it and this caller must not touch it.
+        val task = _tasks.updateAndGet { list ->
+            list.map {
+                if (it.id == taskId && it.status == TaskStatus.QUEUED) {
+                    it.copy(status = TaskStatus.RESOLVING, message = null)
+                } else {
+                    it
+                }
+            }
+        }.firstOrNull { it.id == taskId } ?: return
+        if (task.status != TaskStatus.RESOLVING) return
         try {
             val parsed = DouyinParser.parseInputs(task.rawInput).firstOrNull()
                 ?: throw UserFacingException("无法识别这条输入")
-            updateTask(taskId) {
-                it.copy(
-                    status = TaskStatus.RESOLVING,
-                    message = null,
-                )
-            }
             val info = infoCache[taskId] ?: (
                 if (task.mediaType == MediaType.IMAGES && task.images.isNotEmpty() && task.videoId != null) {
                     ImagePostInfo(
