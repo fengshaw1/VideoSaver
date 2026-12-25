@@ -13,6 +13,7 @@ object AppColors {
     val Stroke = Color(0xFF263545)
     val Mint = Color(0xFF2DD4BF)
     val MintSoft = Color(0xFF143D3A)
+    val Blue = Color(0xFF60A5FA)
     val Coral = Color(0xFFFB7185)
     val Text = Color(0xFFF4F8FB)
     val Muted = Color(0xFF93A5B7)
