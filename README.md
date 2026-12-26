@@ -1,103 +1,86 @@
-# 视频下载助手（Android 自用版）
+<p align="center">
+  <img src="docs/touch-icon.png" width="88" height="88" alt="双叶下载图标">
+</p>
 
-把 `douyin_dl.py` 的“公开视频分享页解析 → 下载 → 保存到 Movies/Douyin”流程重写成一个原生 Android App，并扩展为支持图文作品逐张挑选图片、持久化下载队列。仅用于个人侧载，不包含广告、账号、统计或发布配置。
+<h1 align="center">视频下载助手 · VideoSaver</h1>
 
-## 已实现
+<p align="center">
+  <a href="https://fengshaw1.github.io/VideoSaver/">下载与使用说明</a> ·
+  <a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.0/VideoSaver-v1.2.0.apk">下载 v1.2.0 APK</a> ·
+  <a href="https://github.com/fengshaw1/VideoSaver/releases">所有版本</a>
+</p>
 
-- **原生 Android 界面**：Kotlin + Jetpack Compose + Material 3，深色中文界面。
-- **粘贴与分享入口**：可以粘贴整段分享文案、一个或多个链接，也可以从系统分享菜单直接选择“视频下载助手”。
-- **批量顺序队列**：等待、解析中、选择图片、下载中、写入相册、完成、失败、取消状态；显示字节或逐张进度；失败/取消可重试。
-- **图文作品与逐图选择**：
-  - 自动识别旧版 `images[].url_list` 与新版 `image_post_info.images[].display_image` / `origin_image` 等结构；也识别 `image_list` 别名。
-  - 除 `aweme_type = 2 / 68 / 150` 外，只要返回了真正的图集结构（`image_post_info` 或仅有图片），即使链接是视频形态或同时带了视频字段，也会走图片流程。
-  - 解析到图文后先暂停在“选择图片”，显示带编号的缩略图，可逐张勾选、全选、取消全选，再点“保存所选”；**未勾选的图片不会下载**。
-  - 图片按真实格式保存到 `Pictures/Douyin/`，文件名带原作者和原图序号；支持 JPEG、PNG、WebP、GIF、BMP、HEIC/HEIF、AVIF 的文件头识别（实际预览能力取决于系统）。
-  - 完成或失败后可以“再选图片/重新选图”；已保存的图片会自动跳过，不会重复保存。
-- **队列记录持久化与选择性删除**：
-  - 队列按首次加入时间**降序**排列，**最后加入、最新下载的任务始终在最上面**，并优先处理；任务卡片显示加入时间（月-日 时:分）。重试或重新选图不会改变原始加入时间；时间完全相同的任务保持输入先后顺序。首页底部小字署名为 `made by ShawFrank`。
-  - 每次任务状态变化、确认选图、每张图片完成都会保存到 App 私有 `filesDir/queue.json`，重新打开 App 后恢复完整记录、图文图片清单和选择状态。
-  - 进程被杀时处于解析/下载/保存中的记录会恢复为排队，视频重新解析后继续；图文不用重新解析，沿用已保存的图片清单和已选序号。
-  - 每条非进行中的记录都可单独点“删除记录”，确认后只删这条队列记录和未完成的临时文件，**不会删除相册里已经保存的视频或图片**。“清理记录”仍可一次清理所有已完成/失败/已取消记录。
-- **更稳的解析**：从分享页用支持字符串内花括号/引号的方式提取 `_ROUTER_DATA`，不直接依赖非贪婪正则；兼容 `videoInfoRes.item_list` 与直接的 `item_list` 两种结构。
-- **更安全的下载**：
-  - 仅允许抖音/iesdouyin 的 HTTPS 分享链接，短链逐跳校验。
-  - 只有服务器返回 `206`、分段起点一致且 ETag/Last-Modified 校验一致时才追加本地片段。
-  - 服务器忽略 `Range` 返回 `200` 时清空旧片段重新下载，避免原脚本可能产生的拼接损坏。
-  - 先下载到 App 私有临时目录，检查视频文件头后再通过 MediaStore 写入公共相册。
-  - 网页/JSON 等非视频响应会被拒绝；不会再把 HTML 风控页改名成 `.mp4` 冒充成功。
-  - 对网络中断、`416`、资源变化进行重试或从头下载；最多尝试 4 个候选地址，每个地址最多 3 次。
-- **相册保存**：视频到 `Movies/Douyin/`，图片到 `Pictures/Douyin/`；Android 10（API 29）及以上无需申请宽泛存储权限；能查询到的同名文件会跳过。
-- **基本隐私**：只申请 `INTERNET`；无登录、无 Cookie、无自建服务端、无第三方统计，`allowBackup=false`。
+复制抖音分享链接或整段文案，批量保存公开视频，或从图文作品中逐张挑选照片。应用使用 Kotlin、Jetpack Compose 和 Material 3 开发，支持 Android 10 及以上版本，无需登录。
+
+> [!IMPORTANT]
+> **v1.2.0 改用本机签名，无法直接覆盖安装 GitHub 上的 v1.1.5 等旧版。**
+> 请先完成未保存的任务，另存需要保留的链接，再卸载旧版并安装新版。卸载会清空应用内的队列记录、选图状态和临时文件，已保存到系统相册的视频和图片会保留。
+
+<p align="center">
+  <img src="docs/screenshot.webp" width="30%" alt="浅色首页">
+  <img src="docs/gallery.webp" width="30%" alt="图文选图示例">
+  <img src="docs/dark.webp" width="30%" alt="深色首页">
+</p>
 
 ## 安装
 
-构建产物：[dist/VideoSaver-v1.1.2.apk](dist/VideoSaver-v1.1.2.apk)（约 2.5 MB）
+1. 在 Android 10（API 29）或更高版本的手机上打开 [v1.2.0 发布页](https://github.com/fengshaw1/VideoSaver/releases/tag/v1.2.0)，下载 `VideoSaver-v1.2.0.apk`（约 2.6 MB）。
+2. 打开 APK。若系统询问，允许当前浏览器或文件管理器安装此应用，然后确认安装。
+3. 打开「视频下载助手」。新版采用双叶图标和青绿色界面，随系统切换浅色与深色。
 
-1. 把这个 APK 传到 Android 手机（Android 10 或更高版本）。
-2. 在手机文件管理器中点开 APK，按系统提示允许当前文件管理器“安装未知应用”。
-3. 安装后打开“视频下载助手”。
-
-这是开启 R8 压缩、使用本地调试密钥签名的 release 自用 APK，不是上架版本。v1.1.2（versionCode 4）与 v1.0.0 / v1.1.0 / v1.1.1 使用同一签名，可以直接覆盖安装，已有队列记录和相册文件不受影响；不同签名才需要先卸载旧版。APK 的 SHA-256：`246b25bfdb774d4ec04ff5de47f3e4ee39906624fae9b8f81338c3b9c826b0b0`。
+此版本的 `versionCode` 为 8，使用本机 Android 调试密钥签名，供个人侧载。APK 的 SHA-256 为 `6b6921e6ba7ec51c3c3a2dc71362969f6b4237262ba90fef1a3913f661af0d1d`。
 
 ## 使用
 
-1. 在抖音复制公开视频或图文作品的分享链接或整段分享文案。
-2. 回到 App，点“粘贴”，再点“开始下载”。也可以全选粘贴多条，每行一至多条均可。
-3. 视频会直接下载并保存到 `Movies/Douyin/`。图文作品会显示缩略图网格，点选要保存的图片（默认全选），再点“保存所选”；图片保存到 `Pictures/Douyin/`。
-4. 在抖音点“分享 → 更多/系统分享 → 视频下载助手”，可以把文字直接送入输入框。
-5. 等选图的任务不会阻塞后面的任务；其余任务按顺序处理。下载中请保持 App 在前台；界面会在有活动任务时保持屏幕点亮，避免部分系统提前冻结进程。
-6. 点击任务卡片上的“删除记录”可以只删除指定记录；相册文件保持不动。关闭并重新打开 App 后，队列记录和待选图文仍会恢复。
-7. 队列始终按加入时间从新到旧显示和处理，最后加入的任务排在最上面。v1.1.1 已有带时间戳的记录会按新规则重新排序；从 v1.1.0 升级、没有保存时间戳的旧记录会保持原有相对顺序并排在带时间戳的新任务之后。
+1. 在抖音复制一条或多条分享链接，也可以在系统分享菜单中选择「视频下载助手」。
+2. 粘贴或检查分享过来的文字，点「开始下载」。视频会自动保存到 `Movies/Douyin/`。
+3. 图文作品会先显示缩略图。图片默认全选，轻点缩略图可切换勾选状态。点「保存所选」后，在 `Pictures/Douyin/` 查看照片。
+4. 下载期间请保持应用在前台。有任务正在处理时，屏幕会保持点亮。
 
-## 重要边界
+### 下载队列
 
-- **非官方接口**：解析仍依赖公开分享页里的 `_ROUTER_DATA`。没有使用或绕过登录、签名、验证码、DRM 或访问控制；页面改版、作品被删除、私密作品、地区/年龄限制或站点调整访问策略时可能解析失败。
-- **“无水印”不是保证**：视频沿用 `playwm → play`，优先 `play_addr`；图片按 `origin_image`、`display_image`、无水印下载列表、`url_list`、下载列表等优先级排序，`owner_watermark_image` 和明显带 `tplv-dy-water` 的地址排到最后。源站实际返回的图片/视频是否带水印仍无法由客户端完全保证。
-- **图文识别是启发式**：覆盖常见的旧版 `images`、新版 `image_post_info.images` / `image_list` 与 `aweme_type` 2/68/150；普通视频即使包含图片字段，只要类型为普通视频仍按视频处理。纯文字作品、仅含实况视频而没有静态图的实况图文暂不支持；实况视频不会下载，只处理静态图片。
-- **未在真机上完成端到端验证**：本交付已做编译、Lint、签名检查和 JVM 单元测试；当前环境没有 Android 设备/模拟器，也没有用真实抖音图文/视频链接验证当前线上返回是否仍兼容。接口或站点策略变化属于运行时不确定性，不是 App 能永久保证的能力。
-- **后台任务**：仍没有前台服务和通知栏进度。切换 App 后短时间可能继续，但系统可能冻结/回收进程；重新打开后记录会恢复，被中断的进行中任务回到排队。视频会再次解析，临时分片和元数据仍匹配时尝试续传；图文会复用保存的图片清单和所选图片，已保存文件由系统相册去重跳过。
-- **临时空间**：下载先写入 App 私有目录，完成后复制到系统相册。视频下载期间需要约一份视频大小的可用空间；图片逐张下载/保存后删除临时文件。未完成后退出的临时分片在重试或删除记录时清理。
-- **待选图片预览**：缩略图需要联网加载，图片 CDN 地址通常带时效参数。若待选任务放置很久后缩略图失效，可删除该记录后重新粘贴链接刷新；已保存到相册的文件不受影响。
-- **队列数据**：记录只存在本机 App 私有目录，备份已禁用；不含账号或 Cookie，但会包含作品标题、作者、图片清单和临时 CDN 地址。删除记录不会删除已经保存的照片/视频，也不会清空系统相册。
-- 仅保存你有权下载和使用的公开作品，遵守平台规则和版权要求。
+- **处理顺序**　最新加入的任务排在最上面，优先处理。同一时间加入的任务按输入顺序处理。等待选图时，其他任务可以继续。重试或重新选图不会改变任务的加入时间。
+- **任务状态**　队列汇总进行中、待选图、失败、已取消和已完成的数量。视频显示字节进度，图文显示处理张数。蓝色代表正在写入相册，红色表示失败。
+- **恢复与重试**　队列和选图状态保存在应用私有目录的 `filesDir/queue.json`。重新打开应用后，被中断的任务会重新排队。视频会重新解析，在条件允许时续传。图文任务保留图片清单和选择，已保存且能查询到的同名文件会跳过。
+- **清理**　可单独移除未在处理的记录，或点「清理记录」批量清除已完成、失败和已取消的任务。清理会删除相关记录和临时文件，保留相册里的文件。
+
+## 隐私与使用范围
+
+- 应用只申请 `INTERNET` 权限，通过 MediaStore 写入相册，无需整个相册的访问权限。无广告、账号、自建服务端或第三方统计。应用已禁用系统备份，队列可能包含标题、作者和有时效的媒体地址。
+- 本项目是非官方工具。仅保存你有权使用的公开作品，遵守平台规则和版权要求。应用依赖公开分享页的 `_ROUTER_DATA`。页面改版、作品删除或访问限制可能导致解析失败。清晰度和水印以源站返回的媒体为准。
+- 图文只处理静态图片。纯文字作品和仅含实况视频的作品暂不支持。如果待选图片的地址过期，可移除该记录并重新粘贴分享链接。
+- 应用没有前台服务和通知栏进度，切到后台后系统可能暂停任务。媒体会先写入应用私有临时目录，校验后再复制到相册。请为临时文件和相册文件留出足够空间。
 
 ## 从源码构建
 
-环境：JDK 17、Android SDK Platform 35、Build-Tools 35.0.0（AGP 会额外下载 Build-Tools 34）。Gradle Wrapper 固定为 8.9，并使用带官方 SHA-256 校验的腾讯镜像下载 Gradle。
+使用 JDK 17、Android SDK Platform 35 和 Gradle Wrapper 8.9。通过环境变量 `ANDROID_HOME` 或 `local.properties` 中的 `sdk.dir` 指定 Android SDK 路径。
 
 ```powershell
-# 按本机路径设置 SDK，也可以不创建此文件，改用 ANDROID_HOME 环境变量
-Set-Content .\local.properties 'sdk.dir=C\:/path/to/Android/Sdk'
-
-.\gradlew.bat testDebugUnitTest lintDebug assembleRelease
+.\gradlew.bat testDebugUnitTest testReleaseUnitTest lintDebug lintRelease assembleRelease
 ```
 
-Windows 下如果系统禁止直接运行脚本，请使用 `.\gradlew.bat` 而不是 `.\gradlew`。APK 输出在 `app/build/outputs/apk/release/app-release.apk`。`release` 类型为了个人侧载开启了压缩，并特意使用本机调试密钥签名。
+输出文件为 `app/build/outputs/apk/release/app-release.apk`。Release 构建启用 R8 和资源压缩，使用构建机的 Android 调试密钥签名。自行构建的 APK 只有在签名相同且版本允许时才能覆盖安装。请妥善保留本机签名文件，避免将私钥提交到仓库。
 
-### 单元测试
+### 解析、下载与测试
 
-`app/src/test` 下包含不访问真实网络的 JVM 测试：
+`app/src/test` 下的 JVM 测试使用固定样本和本地 MockWebServer，不依赖抖音线上服务。
 
-- 分享文案提取、域名限制、数字 ID、短链后 URL 形式的 ID 提取；
-- JSON 字符串里含 `}`、`{`、引号和 `</script>` 时仍能正确提取；
-- 旧版/新版图集结构、`aweme_type` 与 `image_post_info` 判定、原图/显示图/干净源/带水印源的候选排序、JPEG 优先与文件名；
-- 候选视频地址顺序、`playwm → play`、安全文件名；
-- 本地 MockWebServer 验证视频正常下载、`206` 续传、忽略 `Range` 的 `200` 重启、ETag 变化重启、HTML 风控页拒绝；
-- 图片下载的 JPEG/PNG/WebP/GIF/AVIF/HEIC 文件头识别、错误 MIME 纠正、HTML 拦截、候选回退、无效内容拒绝与临时文件清理；
-- 队列 JSON 完整往返（含图集、勾选序号、时间戳、标题引号/花括号）、损坏文件容错、覆盖保存、中断任务恢复为排队且保留图文选择；时间降序（最新在前）、同时间稳定、无时间戳旧记录迁移排序。
+- 提取分享链接和数字 ID，限制分享域名。解析器能处理 JSON 字符串中的花括号、引号和 `</script>`，支持 `videoInfoRes.item_list` 与直接的 `item_list`。
+- 识别 `images[].url_list`、`image_post_info.images`、`image_list` 等图集结构，结合 `aweme_type` 和视频字段判断作品类型，优先尝试原图和显示图。
+- 视频续传会校验 `206` 响应、分段起点和 ETag 或 Last-Modified。服务器忽略 Range、资源变化或断点失效时会重新下载，拒绝把 HTML 和 JSON 等非视频响应写入相册。
+- 图片逐张下载，单张上限为 96 MiB。通过文件头识别 JPEG、PNG、WebP、GIF、BMP、HEIC/HEIF 和 AVIF，实际预览能力取决于系统。
+- 队列测试覆盖 JSON 读写、损坏文件容错、中断恢复、选图状态、时间排序和旧记录迁移。
 
 ## 代码结构
 
+Android 源码位于 `app/src/main/java/com/personal/videosaver/`。
+
 | 位置 | 作用 |
 |---|---|
-| `app/src/main/java/com/personal/videosaver/MainActivity.kt` | 入口、沉浸式系统栏、ACTION_SEND 分享文本接收 |
-| `app/src/main/java/com/personal/videosaver/AppViewModel.kt` | 顺序任务队列、选图状态、持久化恢复、取消/重试、删除记录、相册发布 |
-| `data/DouyinParser.kt` | 纯解析/校验逻辑，不依赖 Android 网络/存储 |
-| `data/DouyinRepository.kt` | OkHttp 请求分享页、手动安全跟随短链、视频/note 分享页回退与作品解析 |
-| `data/MediaDownloader.kt` | Range 校验、续传、重试、视频头检查、临时文件元数据 |
-| `data/ImageDownloader.kt` | 逐张图片下载、候选回退、96 MB 上限、真实格式嗅探 |
-| `data/TaskStore.kt` | 队列 JSON 存储、创建时间排序、容错读取、退出后状态恢复 |
-| `data/MediaStorePublisher.kt` | 视频 Movies/Douyin、图片 Pictures/Douyin 写入与同名检查 |
-| `ui/AppScreen.kt`、`ui/Theme.kt` | 中文 Compose 界面、缩略图多选、删除确认弹窗与配色 |
-
-原脚本仍在 `C:\Code\douyin-batch\douyin_dl.py`，本项目只读取它作为改造依据，没有修改或删除它。
+| `MainActivity.kt` | 系统栏、ACTION_SEND 分享文本接收 |
+| `AppViewModel.kt` | 任务队列、选图、取消、重试和相册保存 |
+| `data/DouyinParser.kt`、`data/DouyinRepository.kt` | 公开分享页请求、短链校验、作品解析 |
+| `data/MediaDownloader.kt`、`data/ImageDownloader.kt` | 分段续传、候选回退、媒体类型检查 |
+| `data/TaskStore.kt`、`data/MediaStorePublisher.kt` | 队列持久化和系统相册写入 |
+| `ui/AppScreen.kt`、`ui/Theme.kt` | 首页、任务卡片、选图、弹窗和明暗配色 |
+| 仓库根目录的 `docs/` | GitHub Pages 静态下载页、图标与界面截图 |

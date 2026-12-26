@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="196dp"
+    android:height="154dp"
+    android:viewportWidth="196"
+    android:viewportHeight="154">
+    <!-- Overlapping leaf forms follow the shape of the launcher mark. -->
+    <path android:fillColor="#25D2FFA5"
+        android:pathData="M50,150 C62,37 122,12 204,3 C204,78 170,138 50,150 Z" />
+    <path android:fillColor="#23FFFFFF"
+        android:pathData="M75,137 C20,116 6,77 11,28 C63,47 82,77 75,137 Z" />
+    <path android:fillColor="#34B5F65F"
+        android:pathData="M99,129 C130,80 178,48 237,54 C220,111 179,149 99,129 Z" />
+    <path android:pathData="M42,154 Q109,71 161,38 M72,118 Q52,81 33,61 M128,114 Q158,94 203,80"
+        android:strokeColor="#31FFFFFF" android:strokeWidth="1.25" android:strokeLineCap="round" />
+    <path android:fillColor="#AAD4FF7E"
+        android:pathData="M78,14 C78,26 71,34 59,34 C59,21 66,14 78,14 Z" />
+</vector>

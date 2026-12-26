@@ -1,26 +1,34 @@
 package com.personal.videosaver.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,6 +43,8 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.HourglassEmpty
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
@@ -47,6 +57,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,9 +74,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,8 +97,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.personal.videosaver.AppViewModel
-import com.personal.videosaver.data.DownloadTask
+import com.personal.videosaver.R
 import com.personal.videosaver.data.DouyinRepository
+import com.personal.videosaver.data.DownloadTask
 import com.personal.videosaver.data.MediaType
 import com.personal.videosaver.data.TaskStatus
 import java.text.SimpleDateFormat
@@ -102,26 +124,20 @@ fun AppScreen(viewModel: AppViewModel) {
         onDispose { view.keepScreenOn = false }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        AppColors.Background,
-                        AppColors.BackgroundSoft,
-                        Color(0xFF091119),
-                    ),
-                ),
-            ),
-    ) {
+    Column(Modifier.fillMaxSize().background(palette.background)) {
+        Spacer(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(colorResource(R.color.header_green)),
+        )
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .navigationBarsPadding()
                 .imePadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 28.dp),
+            contentPadding = PaddingValues(bottom = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "input") {
@@ -138,7 +154,7 @@ fun AppScreen(viewModel: AppViewModel) {
                             viewModel.updateInput(
                                 if (input.isBlank()) pasted else input.trimEnd() + "\n" + pasted,
                             )
-                            viewModel.showNotice("已粘贴剪贴板内容，点击“开始下载”加入任务")
+                            viewModel.showNotice("已粘贴，点击“开始下载”加入队列")
                         }
                     },
                     onClear = viewModel::clearInput,
@@ -175,11 +191,11 @@ fun AppScreen(viewModel: AppViewModel) {
         pendingDelete?.let { task ->
             AlertDialog(
                 onDismissRequest = { pendingDelete = null },
-                containerColor = AppColors.Panel,
+                containerColor = palette.surface,
                 title = {
                     Text(
                         "删除这条记录？",
-                        color = AppColors.Text,
+                        color = palette.onSurface,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
@@ -190,7 +206,7 @@ fun AppScreen(viewModel: AppViewModel) {
                         } else {
                             "只会删除下载队列里的这条记录及未完成的临时文件，相册中已经保存的文件不会被删除。"
                         },
-                        color = AppColors.Muted,
+                        color = palette.onSurfaceVariant,
                         fontSize = 14.sp,
                         lineHeight = 21.sp,
                     )
@@ -201,7 +217,7 @@ fun AppScreen(viewModel: AppViewModel) {
                             pendingDelete = null
                             viewModel.removeTask(task.id)
                         },
-                        colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Error),
+                        colors = ButtonDefaults.textButtonColors(contentColor = palette.error),
                     ) {
                         Text("删除记录", fontWeight = FontWeight.SemiBold)
                     }
@@ -209,7 +225,7 @@ fun AppScreen(viewModel: AppViewModel) {
                 dismissButton = {
                     TextButton(
                         onClick = { pendingDelete = null },
-                        colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Muted),
+                        colors = ButtonDefaults.textButtonColors(contentColor = palette.onSurfaceVariant),
                     ) {
                         Text("取消")
                     }
@@ -219,6 +235,14 @@ fun AppScreen(viewModel: AppViewModel) {
     }
 }
 
+private val palette
+    @Composable get() = MaterialTheme.colorScheme
+
+// At high font scales give each action its own line instead of wrapping the label.
+private val stackActions: Boolean
+    @Composable get() = LocalConfiguration.current.screenWidthDp < 230 * LocalDensity.current.fontScale
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun InputCard(
     input: String,
@@ -228,167 +252,248 @@ private fun InputCard(
     onClear: () -> Unit,
     onStart: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(AppColors.Panel)
-            .border(1.dp, AppColors.Stroke, shape)
-            .padding(16.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "分享链接",
-                color = AppColors.Text,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
-            Spacer(Modifier.weight(1f))
-            Text("视频 · 图文 · 整段文案", color = AppColors.Dim, fontSize = 11.sp)
-        }
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = input,
-            onValueChange = onInputChange,
-            modifier = Modifier.fillMaxWidth(),
-            minLines = 3,
-            maxLines = 7,
-            placeholder = {
-                Text(
-                    "粘贴分享文案或链接，可一次粘贴多条…",
-                    color = AppColors.Dim,
-                    fontSize = 14.sp,
-                    lineHeight = 21.sp,
-                )
-            },
-            textStyle = TextStyle(color = AppColors.Text, fontSize = 15.sp, lineHeight = 22.sp),
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = AppColors.Text,
-                unfocusedTextColor = AppColors.Text,
-                focusedContainerColor = AppColors.Background.copy(alpha = 0.55f),
-                unfocusedContainerColor = AppColors.Background.copy(alpha = 0.55f),
-                focusedBorderColor = AppColors.Mint,
-                unfocusedBorderColor = AppColors.Stroke,
-                cursorColor = AppColors.Mint,
-                focusedPlaceholderColor = AppColors.Dim,
-                unfocusedPlaceholderColor = AppColors.Dim,
-            ),
-        )
-        Spacer(Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(
-                onClick = onPaste,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Muted),
-            ) {
-                Icon(Icons.Rounded.ContentPaste, null, Modifier.size(17.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("粘贴", fontSize = 13.sp)
-            }
-            TextButton(
-                onClick = onClear,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Muted),
-            ) {
-                Icon(Icons.Rounded.DeleteSweep, null, Modifier.size(17.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("清空", fontSize = 13.sp)
-            }
-            Spacer(Modifier.weight(1f))
-            Button(
-                onClick = onStart,
-                shape = RoundedCornerShape(15.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Mint,
-                    contentColor = AppColors.Background,
+    val headerColor = colorResource(R.color.header_green)
+    val dark = isSystemInDarkTheme()
+    Box(Modifier.fillMaxWidth()) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(196.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(headerColor, if (dark) Color(0xFF087963) else Color(0xFF14AF87)),
+                    ),
+                    RoundedCornerShape(bottomStart = 42.dp, bottomEnd = 42.dp),
                 ),
-            ) {
-                Icon(Icons.Rounded.Download, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("开始下载", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            }
+        ) {
+            Image(
+                painterResource(R.drawable.header_leaves),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.TopEnd),
+                alpha = if (stackActions) 0.35f else 1f,
+            )
         }
-        if (notice.isNotBlank()) {
-            Spacer(Modifier.height(10.dp))
+        Column(Modifier.panelWidth().align(Alignment.TopCenter)) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(AppColors.Mint.copy(alpha = 0.08f))
-                    .padding(horizontal = 10.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.Top,
+                modifier = Modifier.padding(top = 20.dp, bottom = 21.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
+                Image(
+                    painterResource(R.drawable.ic_sprout),
+                    contentDescription = null,
                     modifier = Modifier
-                        .padding(top = 5.dp)
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(AppColors.Mint),
+                        .size(52.dp)
+                        .background(
+                            Brush.verticalGradient(listOf(Color(0xFF1CBB8F), Color(0xFF00826C))),
+                            RoundedCornerShape(15.dp),
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.24f), RoundedCornerShape(15.dp)),
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    notice,
-                    color = AppColors.Mint,
-                    fontSize = 12.5.sp,
-                    lineHeight = 18.sp,
-                )
+                Spacer(Modifier.width(13.dp))
+                Column {
+                    Text(
+                        stringResource(R.string.app_name),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp,
+                        lineHeight = 29.sp,
+                        letterSpacing = 0.6.sp,
+                    )
+                    Text(
+                        "VideoSaver",
+                        color = Color(0xFFD4F6E8),
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        letterSpacing = 0.8.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = palette.surface,
+                shadowElevation = 5.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 18.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Link, null, Modifier.size(21.dp), tint = palette.primary)
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            "分享链接",
+                            modifier = Modifier.weight(1f),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp,
+                        )
+                        if (input.isNotEmpty()) {
+                            TextButton(
+                                onClick = onClear,
+                                contentPadding = PaddingValues(horizontal = 6.dp),
+                                colors = ButtonDefaults.textButtonColors(contentColor = palette.onSurfaceVariant),
+                            ) {
+                                Icon(Icons.Rounded.Close, null, Modifier.size(16.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text("清空", fontSize = 13.sp)
+                            }
+                        } else if (!stackActions) {
+                            Text("视频 / 图文", color = palette.outline, fontSize = 12.sp)
+                        }
+                    }
+                    OutlinedTextField(
+                        value = input,
+                        onValueChange = onInputChange,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = "分享链接或文案" },
+                        minLines = 3,
+                        maxLines = 7,
+                        placeholder = {
+                            Text(
+                                "粘贴抖音链接或分享文案，支持多条",
+                                color = palette.outline,
+                                fontSize = 14.sp,
+                                lineHeight = 22.sp,
+                            )
+                        },
+                        textStyle = TextStyle(color = palette.onSurface, fontSize = 15.sp, lineHeight = 24.sp),
+                        shape = RoundedCornerShape(15.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = palette.surfaceVariant,
+                            unfocusedContainerColor = palette.surfaceVariant,
+                            focusedBorderColor = palette.primary,
+                            unfocusedBorderColor = palette.outlineVariant,
+                            cursorColor = palette.primary,
+                        ),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = if (stackActions) 1 else 2,
+                    ) {
+                        Button(
+                            onClick = onPaste,
+                            modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                            shape = RoundedCornerShape(15.dp),
+                            contentPadding = PaddingValues(8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = palette.primaryContainer,
+                                contentColor = palette.onPrimaryContainer,
+                            ),
+                        ) {
+                            Icon(Icons.Rounded.ContentPaste, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("粘贴", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Button(
+                            onClick = onStart,
+                            modifier = Modifier
+                                .weight(1.65f)
+                                .heightIn(min = 50.dp)
+                                .background(
+                                    Brush.horizontalGradient(listOf(Color(0xFF00846B), Color(0xFF006D5B))),
+                                    RoundedCornerShape(15.dp),
+                                ),
+                            shape = RoundedCornerShape(15.dp),
+                            contentPadding = PaddingValues(8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.Transparent,
+                                contentColor = Color.White,
+                            ),
+                        ) {
+                            Icon(Icons.Rounded.Download, null, Modifier.size(22.dp), tint = Leaf)
+                            Spacer(Modifier.width(7.dp))
+                            Text("开始下载", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                    }
+                    if (notice.isNotBlank()) {
+                        Row(
+                            modifier = Modifier
+                                .padding(top = 14.dp)
+                                .fillMaxWidth()
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Icon(Icons.Rounded.Info, null, Modifier.padding(top = 2.dp).size(16.dp), tint = palette.primary)
+                            Spacer(Modifier.width(7.dp))
+                            Text(notice, color = palette.onSurfaceVariant, fontSize = 13.sp, lineHeight = 20.sp)
+                        }
+                    }
+                }
             }
         }
     }
 }
 
+private fun Modifier.panelWidth(): Modifier =
+    widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 18.dp)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun QueueHeader(
     tasks: List<DownloadTask>,
     onClearFinished: () -> Unit,
 ) {
-    val activeCount = tasks.count {
-        it.isActive || it.status == TaskStatus.QUEUED || it.status == TaskStatus.AWAITING_SELECTION
-    }
-    val completedCount = tasks.count { it.status == TaskStatus.COMPLETED }
-    val hasFinished = tasks.any {
-        it.status == TaskStatus.COMPLETED ||
-            it.status == TaskStatus.FAILED ||
-            it.status == TaskStatus.CANCELED
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+    val activeCount = tasks.count { it.isActive || it.status == TaskStatus.QUEUED }
+    val choosing = tasks.count { it.status == TaskStatus.AWAITING_SELECTION }
+    val completed = tasks.count { it.status == TaskStatus.COMPLETED }
+    val failed = tasks.count { it.status == TaskStatus.FAILED }
+    val canceled = tasks.count { it.status == TaskStatus.CANCELED }
+    val canClear = completed + failed + canceled > 0
+    FlowRow(
+        modifier = Modifier.panelWidth().padding(top = 8.dp),
+        maxItemsInEachRow = if (stackActions) 1 else 2,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                "下载队列",
-                color = AppColors.Text,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                if (tasks.isEmpty()) {
-                    "一次一条，最新加入的排在最上面"
-                } else {
-                    "共 ${tasks.size} 条 · 最新在前 · 进行中 $activeCount · 已完成 $completedCount"
-                },
-                color = AppColors.Muted,
-                fontSize = 12.sp,
-            )
+        Column(modifier = Modifier.weight(1f).align(Alignment.CenterVertically)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "下载队列",
+                    color = palette.onBackground,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 19.sp,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    tasks.size.toString(),
+                    modifier = Modifier
+                        .background(palette.primaryContainer, CircleShape)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                    color = palette.onPrimaryContainer,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                )
+            }
+            if (tasks.isNotEmpty()) {
+                val summary = buildList {
+                    if (activeCount > 0) add("进行中 $activeCount")
+                    if (choosing > 0) add("待选图 $choosing")
+                    if (failed > 0) add("失败 $failed")
+                    if (canceled > 0) add("已取消 $canceled")
+                    if (completed > 0) add("已完成 $completed")
+                }
+                Text(
+                    summary.joinToString("  ·  "),
+                    modifier = Modifier.padding(top = 4.dp),
+                    color = palette.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
+                )
+            }
         }
-        if (hasFinished) {
+        if (canClear) {
             TextButton(
                 onClick = onClearFinished,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Muted),
+                contentPadding = PaddingValues(horizontal = 6.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = palette.onSurfaceVariant),
             ) {
-                Icon(Icons.Rounded.DeleteSweep, null, Modifier.size(16.dp))
+                Icon(Icons.Rounded.DeleteSweep, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("清理记录", fontSize = 12.sp)
+                Text("清理记录", fontSize = 13.sp)
             }
         }
     }
@@ -396,42 +501,27 @@ private fun QueueHeader(
 
 @Composable
 private fun EmptyState() {
-    val shape = RoundedCornerShape(24.dp)
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(AppColors.Panel.copy(alpha = 0.6f))
-            .border(1.dp, AppColors.Stroke.copy(alpha = 0.75f), shape)
-            .padding(horizontal = 24.dp, vertical = 28.dp),
+            .panelWidth()
+            .background(palette.surface, RoundedCornerShape(24.dp))
+            .padding(horizontal = 20.dp, vertical = 30.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            modifier = Modifier
-                .size(60.dp)
-                .clip(RoundedCornerShape(19.dp))
-                .background(AppColors.Mint.copy(alpha = 0.09f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Rounded.Movie,
-                contentDescription = null,
-                tint = AppColors.Mint,
-                modifier = Modifier.size(30.dp),
-            )
-        }
-        Spacer(Modifier.height(15.dp))
+        Image(painterResource(R.drawable.empty_queue), contentDescription = null, modifier = Modifier.width(183.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
-            "还没有下载记录",
-            color = AppColors.Text,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            "还没有下载任务",
+            color = palette.onSurface,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
         )
-        Spacer(Modifier.height(7.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
-            "在抖音复制公开视频或图文的分享链接后回到这里粘贴。视频会直接入队，图文会先让你挑选要保存的图片。",
-            color = AppColors.Muted,
-            fontSize = 13.sp,
-            lineHeight = 20.sp,
+            "视频会直接保存到相册\n图文可以先挑选喜欢的图片",
+            color = palette.onSurfaceVariant,
+            fontSize = 14.sp,
+            lineHeight = 22.sp,
             textAlign = TextAlign.Center,
         )
     }
@@ -443,17 +533,51 @@ private data class StatusVisual(
     val icon: ImageVector,
 )
 
+@Composable
 private fun statusVisual(status: TaskStatus): StatusVisual = when (status) {
-    TaskStatus.QUEUED -> StatusVisual("等待中", AppColors.Muted, Icons.Rounded.HourglassEmpty)
-    TaskStatus.RESOLVING -> StatusVisual("解析中", AppColors.Mint, Icons.Rounded.Sync)
-    TaskStatus.DOWNLOADING -> StatusVisual("下载中", AppColors.Mint, Icons.Rounded.Download)
-    TaskStatus.SAVING -> StatusVisual("写入相册", AppColors.Blue, Icons.Rounded.Folder)
-    TaskStatus.AWAITING_SELECTION -> StatusVisual("选择图片", AppColors.Warning, Icons.Rounded.PhotoLibrary)
-    TaskStatus.COMPLETED -> StatusVisual("已完成", AppColors.Success, Icons.Rounded.CheckCircle)
-    TaskStatus.FAILED -> StatusVisual("失败", AppColors.Error, Icons.Rounded.ErrorOutline)
-    TaskStatus.CANCELED -> StatusVisual("已取消", AppColors.Muted, Icons.Rounded.Close)
+    TaskStatus.QUEUED -> StatusVisual("等待中", palette.onSurfaceVariant, Icons.Rounded.HourglassEmpty)
+    TaskStatus.RESOLVING -> StatusVisual("解析中", palette.primary, Icons.Rounded.Sync)
+    TaskStatus.DOWNLOADING -> StatusVisual("下载中", palette.primary, Icons.Rounded.Download)
+    TaskStatus.SAVING -> StatusVisual("写入相册", palette.tertiary, Icons.Rounded.Folder)
+    TaskStatus.AWAITING_SELECTION -> StatusVisual("选择图片", palette.primary, Icons.Rounded.PhotoLibrary)
+    TaskStatus.COMPLETED -> StatusVisual("已完成", palette.secondary, Icons.Rounded.CheckCircle)
+    TaskStatus.FAILED -> StatusVisual("失败", palette.error, Icons.Rounded.ErrorOutline)
+    TaskStatus.CANCELED -> StatusVisual("已取消", palette.onSurfaceVariant, Icons.Rounded.Close)
 }
 
+@Composable
+private fun TaskBadge(visual: StatusVisual) {
+    Row(
+        modifier = Modifier
+            .background(visual.color.copy(alpha = 0.09f), CircleShape)
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(visual.icon, null, Modifier.size(14.dp), tint = visual.color)
+        Spacer(Modifier.width(4.dp))
+        Text(
+            visual.label,
+            color = visual.color,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun TaskTime(task: DownloadTask) {
+    if (task.createdAt > 0L) {
+        Text(
+            formatQueueTime(task.createdAt),
+            color = palette.outline,
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TaskCard(
     task: DownloadTask,
@@ -466,7 +590,7 @@ private fun TaskCard(
     onReopenImages: () -> Unit,
 ) {
     val visual = statusVisual(task.status)
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(20.dp)
     val displayTitle = task.title ?: when (task.status) {
         TaskStatus.RESOLVING -> "正在读取作品信息…"
         TaskStatus.QUEUED -> "等待解析作品…"
@@ -475,17 +599,22 @@ private fun TaskCard(
     val meta = buildList {
         task.author?.takeIf { it.isNotBlank() }?.let { add("@$it") }
         task.videoId?.takeIf { it.isNotBlank() }?.let { add("ID $it") }
-        if (task.createdAt > 0L) add(formatQueueTime(task.createdAt))
     }.joinToString(" · ")
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(AppColors.Panel)
-            .border(1.dp, AppColors.Stroke.copy(alpha = 0.9f), shape)
-            .padding(16.dp),
+            .panelWidth()
+            .background(palette.surface, shape)
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp),
     ) {
+        if (stackActions) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TaskBadge(visual)
+                Spacer(Modifier.weight(1f))
+                TaskTime(task)
+            }
+            Spacer(Modifier.height(10.dp))
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
@@ -494,13 +623,18 @@ private fun TaskCard(
                     .background(visual.color.copy(alpha = 0.11f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(visual.icon, null, tint = visual.color, modifier = Modifier.size(21.dp))
+                val mediaIcon = when (task.mediaType) {
+                    MediaType.VIDEO -> Icons.Rounded.Movie
+                    MediaType.IMAGES -> Icons.Rounded.PhotoLibrary
+                    MediaType.UNKNOWN -> visual.icon
+                }
+                Icon(mediaIcon, null, tint = visual.color, modifier = Modifier.size(21.dp))
             }
             Spacer(Modifier.width(11.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     displayTitle,
-                    color = AppColors.Text,
+                    color = palette.onSurface,
                     fontSize = 15.5.sp,
                     lineHeight = 21.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -511,45 +645,43 @@ private fun TaskCard(
                     Spacer(Modifier.height(3.dp))
                     Text(
                         meta,
-                        color = AppColors.Muted,
+                        color = palette.onSurfaceVariant,
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                visual.label,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(visual.color.copy(alpha = 0.12f))
-                    .padding(horizontal = 9.dp, vertical = 5.dp),
-                color = visual.color,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
+            if (!stackActions) {
+                Spacer(Modifier.width(8.dp))
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    TaskBadge(visual)
+                    TaskTime(task)
+                }
+            }
         }
 
         if (task.status == TaskStatus.AWAITING_SELECTION && task.images.isNotEmpty()) {
             val selectedCount = task.selectedImageIndices.size
             val allSelected = selectedCount == task.images.size
             Spacer(Modifier.height(14.dp))
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                maxItemsInEachRow = if (stackActions) 1 else 2,
             ) {
                 Text(
                     "选择要保存的图片",
-                    color = AppColors.Text,
+                    modifier = Modifier.weight(1f),
+                    color = palette.onSurface,
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Spacer(Modifier.weight(1f))
                 Text(
                     "已选 $selectedCount / ${task.images.size}",
-                    color = AppColors.Mint,
+                    color = palette.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                 )
@@ -560,31 +692,30 @@ private fun TaskCard(
                 onToggleImage = onToggleImage,
             )
             Spacer(Modifier.height(8.dp))
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 TextButton(
                     onClick = { onSelectAll(!allSelected) },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Muted),
+                    colors = ButtonDefaults.textButtonColors(contentColor = palette.onSurfaceVariant),
                 ) {
                     Text(
                         if (allSelected) "取消全选" else "全选",
                         fontSize = 12.5.sp,
                     )
                 }
-                Spacer(Modifier.weight(1f))
                 Button(
                     onClick = onConfirmImages,
                     enabled = selectedCount > 0,
                     shape = RoundedCornerShape(13.dp),
                     contentPadding = PaddingValues(horizontal = 13.dp, vertical = 9.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AppColors.Mint,
-                        contentColor = AppColors.Background,
-                        disabledContainerColor = AppColors.Stroke,
-                        disabledContentColor = AppColors.Dim,
+                        containerColor = palette.primary,
+                        contentColor = palette.onPrimary,
+                        disabledContainerColor = palette.outlineVariant,
+                        disabledContentColor = palette.outline,
                     ),
                 ) {
                     Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(16.dp))
@@ -593,8 +724,8 @@ private fun TaskCard(
                 }
             }
             Text(
-                "图片将保存到相册 Pictures/Douyin。未勾选的图片不会下载。",
-                color = AppColors.Dim,
+                "仅保存选中的图片到 Pictures/Douyin",
+                color = palette.outline,
                 fontSize = 11.5.sp,
                 lineHeight = 17.sp,
             )
@@ -611,20 +742,20 @@ private fun TaskCard(
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(CircleShape),
-                    color = AppColors.Coral,
-                    trackColor = AppColors.Stroke,
+                    color = palette.primary,
+                    trackColor = palette.outlineVariant,
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "已处理 ${task.completedItems} / ${task.totalItems} 张",
-                        color = AppColors.Muted,
+                        color = palette.onSurfaceVariant,
                         fontSize = 12.sp,
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
                         "${(fraction * 100).toInt()}%",
-                        color = AppColors.Coral,
+                        color = palette.primary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -633,7 +764,7 @@ private fun TaskCard(
                     Spacer(Modifier.height(5.dp))
                     Text(
                         detail,
-                        color = AppColors.Muted,
+                        color = palette.onSurfaceVariant,
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
                     )
@@ -653,8 +784,8 @@ private fun TaskCard(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(CircleShape),
-                        color = AppColors.Mint,
-                        trackColor = AppColors.Stroke,
+                        color = palette.primary,
+                        trackColor = palette.outlineVariant,
                     )
                 } else {
                     LinearProgressIndicator(
@@ -662,8 +793,8 @@ private fun TaskCard(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(CircleShape),
-                        color = AppColors.Mint,
-                        trackColor = AppColors.Stroke,
+                        color = palette.primary,
+                        trackColor = palette.outlineVariant,
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -674,14 +805,14 @@ private fun TaskCard(
                         } else {
                             "已下载 ${formatBytes(task.downloadedBytes)}"
                         },
-                        color = AppColors.Muted,
+                        color = palette.onSurfaceVariant,
                         fontSize = 12.sp,
                     )
                     if (fraction != null) {
                         Spacer(Modifier.weight(1f))
                         Text(
                             "${(fraction * 100).toInt()}%",
-                            color = AppColors.Mint,
+                            color = palette.primary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -697,8 +828,8 @@ private fun TaskCard(
                     .fillMaxWidth()
                     .height(4.dp)
                     .clip(CircleShape),
-                color = AppColors.Mint,
-                trackColor = AppColors.Stroke,
+                color = palette.primary,
+                trackColor = palette.outlineVariant,
             )
         }
 
@@ -708,20 +839,20 @@ private fun TaskCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(13.dp))
-                    .background(AppColors.Blue.copy(alpha = 0.08f))
+                    .background(palette.tertiary.copy(alpha = 0.08f))
                     .padding(horizontal = 11.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     Icons.Rounded.FolderOpen,
                     null,
-                    tint = AppColors.Blue,
+                    tint = palette.tertiary,
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(7.dp))
                 Text(
-                    "正在写入相册 Movies/Douyin，请稍候…",
-                    color = AppColors.Blue,
+                    "正在写入相册 Movies/Douyin…",
+                    color = palette.tertiary,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                 )
@@ -734,12 +865,12 @@ private fun TaskCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(13.dp))
-                    .background(AppColors.Success.copy(alpha = 0.08f))
+                    .background(palette.secondary.copy(alpha = 0.08f))
                     .padding(horizontal = 11.dp, vertical = 9.dp),
             ) {
                 Text(
                     task.message ?: "已完成",
-                    color = AppColors.Success,
+                    color = palette.secondary,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                 )
@@ -754,7 +885,7 @@ private fun TaskCard(
                     Spacer(Modifier.height(3.dp))
                     Text(
                         savedSummary,
-                        color = AppColors.Muted,
+                        color = palette.onSurfaceVariant,
                         fontSize = 11.5.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -769,14 +900,14 @@ private fun TaskCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(13.dp))
-                    .background(AppColors.Error.copy(alpha = 0.08f))
+                    .background(palette.error.copy(alpha = 0.08f))
                     .padding(horizontal = 11.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(
                     Icons.Rounded.ErrorOutline,
                     null,
-                    tint = AppColors.Error,
+                    tint = palette.error,
                     modifier = Modifier
                         .padding(top = 1.dp)
                         .size(16.dp),
@@ -784,7 +915,7 @@ private fun TaskCard(
                 Spacer(Modifier.width(7.dp))
                 Text(
                     task.message ?: "处理失败，请重试",
-                    color = AppColors.Error,
+                    color = palette.error,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                 )
@@ -795,7 +926,7 @@ private fun TaskCard(
             Spacer(Modifier.height(10.dp))
             Text(
                 task.message ?: "已取消，可点击重试继续",
-                color = AppColors.Muted,
+                color = palette.onSurfaceVariant,
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
             )
@@ -812,15 +943,15 @@ private fun TaskCard(
         val canDelete = !task.isActive
         if (canDelete || showCancel || showRetry || showReopen) {
             Spacer(Modifier.height(4.dp))
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (canDelete) Arrangement.SpaceBetween else Arrangement.End,
             ) {
                 if (canDelete) {
                     TextButton(
                         onClick = onDelete,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Muted),
+                        colors = ButtonDefaults.textButtonColors(contentColor = palette.onSurfaceVariant),
                     ) {
                         Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(3.dp))
@@ -837,12 +968,11 @@ private fun TaskCard(
                         )
                     }
                 }
-                Spacer(Modifier.weight(1f))
                 if (showCancel) {
                     TextButton(
                         onClick = onCancel,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Error),
+                        colors = ButtonDefaults.textButtonColors(contentColor = palette.error),
                     ) {
                         Icon(Icons.Rounded.Close, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(3.dp))
@@ -853,7 +983,7 @@ private fun TaskCard(
                     TextButton(
                         onClick = onReopenImages,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Warning),
+                        colors = ButtonDefaults.textButtonColors(contentColor = palette.primary),
                     ) {
                         Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(3.dp))
@@ -867,7 +997,7 @@ private fun TaskCard(
                     TextButton(
                         onClick = onRetry,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = AppColors.Mint),
+                        colors = ButtonDefaults.textButtonColors(contentColor = palette.primary),
                     ) {
                         Icon(Icons.Rounded.Refresh, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(3.dp))
@@ -906,13 +1036,17 @@ private fun ImageSelectionGrid(
                             .weight(1f)
                             .aspectRatio(0.82f)
                             .clip(tileShape)
-                            .background(AppColors.PanelRaised)
+                            .background(palette.surfaceVariant)
                             .border(
                                 width = if (selected) 2.dp else 1.dp,
-                                color = if (selected) AppColors.Mint else AppColors.Stroke,
+                                color = if (selected) palette.primary else palette.outlineVariant,
                                 shape = tileShape,
                             )
-                            .clickable { onToggleImage(image.index) },
+                            .toggleable(
+                                value = selected,
+                                role = Role.Checkbox,
+                                onValueChange = { onToggleImage(image.index) },
+                            ),
                     ) {
                         AsyncImage(
                             model = previewRequest,
@@ -946,11 +1080,11 @@ private fun ImageSelectionGrid(
                                 .size(23.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (selected) AppColors.Mint else Color.Black.copy(alpha = 0.35f),
+                                    if (selected) Leaf else Color.Black.copy(alpha = 0.35f),
                                 )
                                 .border(
                                     1.dp,
-                                    if (selected) AppColors.Mint else Color.White.copy(alpha = 0.7f),
+                                    if (selected) Leaf else Color.White.copy(alpha = 0.7f),
                                     CircleShape,
                                 ),
                             contentAlignment = Alignment.Center,
@@ -958,8 +1092,8 @@ private fun ImageSelectionGrid(
                             if (selected) {
                                 Icon(
                                     Icons.Rounded.Check,
-                                    contentDescription = "已选择",
-                                    tint = AppColors.Background,
+                                    contentDescription = null,
+                                    tint = Color(0xFF173F23),
                                     modifier = Modifier.size(15.dp),
                                 )
                             }
@@ -990,7 +1124,7 @@ private fun Footer() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 4.dp),
-        color = AppColors.Dim,
+        color = palette.outline,
         fontSize = 11.sp,
         lineHeight = 17.sp,
         textAlign = TextAlign.Center,

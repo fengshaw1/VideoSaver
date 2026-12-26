@@ -1,6 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="视频下载助手图标">
-  <rect width="108" height="108" rx="24" fill="#0B1017"/>
-  <rect x="20" y="24" width="68" height="60" rx="10" fill="#17212B"/>
-  <path d="M54 36 L54 64 M41 52 L54 65 L67 52" fill="none" stroke="#2DD4BF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M34 71 L34 74 L74 74 L74 71" fill="none" stroke="#2DD4BF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="视频下载助手">
+  <defs>
+    <linearGradient id="jade" x2="0" y2="1">
+      <stop stop-color="#1cbb8f"/>
+      <stop offset="1" stop-color="#00826c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="292" fill="url(#jade)"/>
+  <path fill="#a7e752" d="M481.5,667 V439 C481.5,269 605,192 790,192 C790,377 692,475 542.5,489 V667 Z"/>
+  <path fill="#fff" d="M213,299 C394,299 491,392 482.5,555.5 C296,555.5 213,466 213,299 Z"/>
+  <path fill="none" stroke="#fff" stroke-width="61" stroke-linecap="round" stroke-linejoin="round"
+        d="M422.5,614.5 L512,695 L601.5,614.5 M212,660 V678 C212,746 267,801.5 335,801.5 H689 C757,801.5 812,746 812,678 V660"/>
 </svg>

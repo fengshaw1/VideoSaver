@@ -1,319 +1,208 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>视频下载助手（VideoSaver）— 把公开抖音视频与图文保存到相册</title>
-  <meta name="description" content="视频下载助手（VideoSaver）是一款原生 Android 应用，支持把公开的抖音视频和图文作品保存到手机相册，支持批量队列、逐张选图、断点恢复。">
-  <meta name="theme-color" content="#0B1017">
-  <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>视频下载助手 VideoSaver · 把喜欢的瞬间存进相册</title>
+  <meta name="description" content="复制抖音分享链接，批量保存公开视频，逐张挑选图文里的照片。VideoSaver 是一款免费、开源的 Android 应用，无需登录。">
+  <meta name="theme-color" content="#f6fcf8">
+  <meta property="og:title" content="视频下载助手 · VideoSaver">
+  <meta property="og:description" content="把喜欢的瞬间存进相册。支持批量视频下载、逐张选图和本地队列恢复。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://fengshaw1.github.io/VideoSaver/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="视频下载助手的双叶图标与 Android 首页预览">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=1.2.0">
+  <link rel="apple-touch-icon" href="touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=1.2.0">
+  <script src="site.js" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#main">跳到主要内容</a>
-
-  <header class="site-header" id="top">
-    <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="视频下载助手 首页">
-        <img class="brand-icon" src="icon.svg" width="36" height="36" alt="" aria-hidden="true">
-        <span class="brand-text">
-          <span class="brand-name">视频下载助手</span>
-          <span class="brand-sub">VideoSaver</span>
-        </span>
+<body id="top">
+  <a class="skip" href="#download">跳到下载</a>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v2a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-2"/></symbol>
+    <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3Zm12 0h6v6h-6ZM3 15h6v6H3Zm11 0h2v2h-2Zm7 0v3m-7 3h2m4-1v1h1M3 12h1m8-9v1m0 4v4H8m10 0h3"/></symbol>
+    <symbol id="leaf" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M10 16C3 16 1 11 1 6c7 0 10 3 10 10v5H9v-5Zm1 1C10 7 13 2 23 2c0 8-4 12-11 13v6h-2Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap navbar">
+      <a href="#top" class="brand">
+        <img src="icon.svg?v=1.2.0" width="44" height="44" alt="">
+        <span>视频下载助手<small lang="en">VideoSaver</small></span>
       </a>
-
-      <button class="nav-toggle" id="navToggle" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="打开导航菜单">
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
+      <button class="menu" type="button" aria-label="导航菜单" aria-expanded="false" aria-controls="links" hidden>
+        <span></span><span></span>
       </button>
-
-      <nav class="site-nav" id="siteNav" aria-label="主导航">
-        <a href="#features">功能</a>
+      <nav aria-label="主导航" id="links">
+        <a href="#features">功能亮点</a>
+        <a href="#usage">使用方法</a>
         <a href="#changelog">更新日志</a>
-        <a href="#usage">使用步骤</a>
-        <a class="nav-github" href="https://github.com/fengshaw1/VideoSaver" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          GitHub
-        </a>
       </nav>
+      <a class="github" href="https://github.com/fengshaw1/VideoSaver">
+        <svg class="icon" aria-hidden="true"><use href="#github" stroke="none"/></svg>
+        GitHub
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
     </div>
   </header>
-
-  <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="pill">
-            <span class="pill-dot" aria-hidden="true"></span>
-            Android 应用 · 当前版本 v1.1.5
-          </p>
-          <h1 id="hero-title">
-            视频下载助手
-            <span class="hero-title-sub">VideoSaver</span>
-          </h1>
-          <p class="hero-tagline">
-            把公开的抖音视频与图文作品，轻松保存到手机相册。
-          </p>
-          <p class="hero-desc">
-            原生 Android 界面，支持粘贴或分享入口、批量顺序队列、图文作品逐张挑选，
-            以及下载记录持久化与断点恢复。仅申请网络权限，无登录、无 Cookie、无统计。
-          </p>
-
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/fengshaw1/VideoSaver/releases" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14"/></svg>
-              下载最新版 v1.1.5
+  <main>
+    <section class="hero" id="download" aria-labelledby="title">
+      <div class="wrap intro">
+        <div class="copy">
+          <a class="version" href="#changelog">
+            <svg class="icon" aria-hidden="true"><use href="#leaf"/></svg>
+            v1.2.0 <span>全新配色与图标</span>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+          <h1 id="title">把喜欢的瞬间<span>存进相册<em>。</em>
+            <svg viewBox="0 0 320 22" aria-hidden="true">
+              <path d="M3 16C83 1 222 -2 315 12Q323 17 314 17C183 9 97 14 7 22Q0 23 3 16Z"/>
+            </svg>
+          </span></h1>
+          <p class="lead">复制抖音分享链接，批量保存公开视频。<br>遇到图文作品，挑出喜欢的几张就能保存。</p>
+          <div class="actions">
+            <a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.0/VideoSaver-v1.2.0.apk" class="primary" aria-describedby="upgrade-note">
+              <svg class="icon" aria-hidden="true"><use href="#get"/></svg>下载 Android 版
             </a>
-            <a class="btn btn-ghost" href="https://github.com/fengshaw1/VideoSaver" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-              查看 GitHub 仓库
+            <a class="scan" href="qr.png" aria-haspopup="dialog">
+              <svg class="icon" aria-hidden="true"><use href="#qr"/></svg>手机扫码
             </a>
           </div>
-
-          <ul class="hero-meta" aria-label="应用信息">
-            <li>Android 10 及以上</li>
-            <li>约 2.5 MB</li>
-            <li>仅 INTERNET 权限</li>
-            <li>个人侧载 · 免费</li>
-          </ul>
-        </div>
-
-        <div class="hero-visual" aria-label="应用首页截图">
-          <div class="phone">
-            <div class="phone-notch" aria-hidden="true"></div>
-            <img
-              class="phone-screen"
-              src="screenshot.png"
-              width="1080"
-              height="2400"
-              alt="视频下载助手首页截图：分享链接输入框、粘贴与开始下载按钮，以及下载队列区域"
-              loading="eager"
-              decoding="async">
-          </div>
-          <div class="glow" aria-hidden="true"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="features" aria-labelledby="features-title">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Features</p>
-          <h2 id="features-title">核心功能</h2>
-          <p class="section-desc">面向日常保存的轻量工具，该有的都有，用不到的都拿掉。</p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 4h10M9 13h6m-6 3h4"/></svg>
-            </div>
-            <h3>原生 Android 界面</h3>
-            <p>Kotlin + Jetpack Compose + Material 3 打造，深色中文界面，操作直接顺手。</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6m-2 7 4-4m0 0h-3.5M17 8v3.5"/></svg>
-            </div>
-            <h3>粘贴 / 分享入口</h3>
-            <p>可粘贴整段分享文案、一条或多条链接，也能从系统分享菜单直接选择“视频下载助手”。</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
-            </div>
-            <h3>批量顺序队列</h3>
-            <p>一次粘贴多条任务，按加入顺序依次处理，最新加入的排在最上面；显示进度，失败或取消可重试。</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM4 9h16M8 13h3v3H8zM14 13h3v3h-3z"/></svg>
-            </div>
-            <h3>图文作品逐张选择</h3>
-            <p>解析到图文后先暂停在“选择图片”，以带编号的缩略图逐张勾选，未勾选的图片不会下载。</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm8 3v3m0 0 2.5-2.5M12 13l-2.5-2.5M8 17h8"/></svg>
-            </div>
-            <h3>保存到相册</h3>
-            <p>视频保存到 <code>Movies/Douyin/</code>，图片按真实格式逐张保存到 <code>Pictures/Douyin/</code>，已存在的同名文件自动跳过。</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12a7 7 0 0 1 12-4.9L19 9m0-4v4h-4M19 12a7 7 0 0 1-12 4.9L5 15m0 4v-4h4"/></svg>
-            </div>
-            <h3>队列持久化与断点恢复</h3>
-            <p>每次任务状态变化都会保存到本地，重新打开 App 可恢复记录与选图；被中断的任务自动回到排队并重试。</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.4 2.9 8.2 7 9.5 4.1-1.3 7-5.1 7-9.5V6l-7-3Zm-2.5 8.5 2 2 3.5-4"/></svg>
-            </div>
-            <h3>基本隐私</h3>
-            <p>仅申请 <code>INTERNET</code> 权限；无登录、无 Cookie、无自建服务端、无第三方统计，备份已禁用。</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v5c0 4.5 3.4 8.6 8 9.5 4.6-.9 8-5 8-9.5V7l-8-4Zm0 5v5m0 3h.01"/></svg>
-            </div>
-            <h3>更稳的下载</h3>
-            <p>仅允许抖音 / iesdouyin 的 HTTPS 分享链接，支持 Range 续传校验与文件头检查，拒绝网页或 JSON 等非媒体响应。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="changelog" aria-labelledby="changelog-title">
-      <div class="container narrow">
-        <div class="section-head">
-          <p class="eyebrow">Changelog</p>
-          <h2 id="changelog-title">更新日志</h2>
-          <p class="section-desc">每一次小版本更新，都为了让保存更省心。</p>
-        </div>
-
-        <ol class="timeline">
-          <li class="timeline-item">
-            <div class="timeline-marker" aria-hidden="true"></div>
-            <div class="card timeline-card">
-              <div class="timeline-head">
-                <h3>v1.1.5</h3>
-                <span class="tag tag-latest">最新版本</span>
-              </div>
-              <p>写入相册状态颜色改为薄荷绿，并更新版本号。</p>
-            </div>
-          </li>
-          <li class="timeline-item">
-            <div class="timeline-marker" aria-hidden="true"></div>
-            <div class="card timeline-card">
-              <div class="timeline-head">
-                <h3>v1.1.4</h3>
-              </div>
-              <p>简化首页标题栏，并自动重试临时性的下载失败。</p>
-            </div>
-          </li>
-          <li class="timeline-item">
-            <div class="timeline-marker" aria-hidden="true"></div>
-            <div class="card timeline-card">
-              <div class="timeline-head">
-                <h3>v1.1.3</h3>
-              </div>
-              <p>修复双 worker 竞态导致的下载失败闪现问题。</p>
-            </div>
-          </li>
-          <li class="timeline-item">
-            <div class="timeline-marker" aria-hidden="true"></div>
-            <div class="card timeline-card">
-              <div class="timeline-head">
-                <h3>v1.1.2</h3>
-                <span class="tag">首个发布版本</span>
-              </div>
-              <p>视频与图文下载、图片选择、队列持久化。</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="section" id="usage" aria-labelledby="usage-title">
-      <div class="container narrow">
-        <div class="section-head">
-          <p class="eyebrow">How to use</p>
-          <h2 id="usage-title">三步保存到相册</h2>
-          <p class="section-desc">复制、粘贴、开始下载；图文作品多一步挑选图片。</p>
-        </div>
-
-        <ol class="steps">
-          <li class="card step">
-            <span class="step-num" aria-hidden="true">1</span>
-            <div>
-              <h3>复制分享链接</h3>
-              <p>在抖音复制公开视频或图文作品的分享链接，或整段分享文案。</p>
-            </div>
-          </li>
-          <li class="card step">
-            <span class="step-num" aria-hidden="true">2</span>
-            <div>
-              <h3>粘贴并开始下载</h3>
-              <p>回到视频下载助手，点“粘贴”，再点“开始下载”。也可以一次粘贴多条；视频会直接下载并保存到 <code>Movies/Douyin/</code>。</p>
-            </div>
-          </li>
-          <li class="card step">
-            <span class="step-num" aria-hidden="true">3</span>
-            <div>
-              <h3>图文选择图片后保存</h3>
-              <p>图文作品会显示缩略图网格，点选要保存的图片（默认全选），再点“保存所选”，图片将保存到 <code>Pictures/Douyin/</code>。</p>
-            </div>
-          </li>
-        </ol>
-
-        <div class="tip">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1 1 1.7V17h5v-1.4c0-.7.4-1.3 1-1.7A6 6 0 0 0 12 3ZM9.5 20h5"/></svg>
-          <p>小提示：在抖音点“分享 → 更多 / 系统分享 → 视频下载助手”，可以把分享文字直接送入输入框。下载期间请保持 App 在前台，避免系统提前冻结进程。</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="notice-title">
-      <div class="container narrow">
-        <div class="notice">
-          <h2 id="notice-title">使用说明</h2>
-          <p>
-            本应用是个人自用的非官方工具，与抖音官方无关，仅用于保存你有权下载和使用的公开作品，请遵守平台规则与版权要求。
-            应用依赖公开分享页解析，页面改版、作品被删除、私密作品或地区限制时可能解析失败；“无水印”并非保证，实际以源站返回内容为准。
+          <p class="specs">Android 10 及以上<span>APK 2.6 MB</span><span>免费开源</span></p>
+          <p class="upgrade" id="upgrade-note">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></svg>
+            <span>旧版签名不同，无法直接覆盖安装。<a href="#install">安装说明</a></span>
           </p>
         </div>
+        <div class="showcase" role="group" aria-label="应用界面预览">
+          <img class="grove" src="grove.svg" width="680" height="650" alt="">
+          <div class="phone" id="phone">
+            <img src="screenshot.webp" width="810" height="1800" alt="浅色首页，包含分享链接输入框、粘贴和开始下载按钮、下载队列" fetchpriority="high">
+            <img src="gallery.webp" width="810" height="1800" alt="图文选图示例，六张风景插画中勾选了四张" hidden>
+            <img src="dark.webp" width="810" height="1800" alt="深色首页，用深绿色背景和高对比度文字显示下载任务" hidden>
+          </div>
+          <div class="screens" role="group" aria-label="切换界面预览" hidden>
+            <button type="button" aria-controls="phone" aria-pressed="true">首页</button>
+            <button type="button" aria-controls="phone" aria-pressed="false">图文选图</button>
+            <button type="button" aria-controls="phone" aria-pressed="false">深色模式</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="features" aria-labelledby="feature-title">
+      <div class="wrap">
+        <h2 id="feature-title" class="sr">功能亮点</h2>
+        <div class="features">
+          <article>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M7 8h17M11 4h10M5 12h22a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2Z"/>
+              <path class="fill" d="m14 17 5 3-5 3Z"/>
+            </svg>
+            <h3>批量下载</h3>
+            <p>一次粘贴多条链接，最新加入的任务优先下载。</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="4" y="4" width="24" height="24" rx="6"/>
+              <circle class="fill" cx="11" cy="12" r="2"/>
+              <path d="m5 23 5-5a3 3 0 0 1 4 0l2 2 5-6a2 2 0 0 1 3 0l4 5"/>
+            </svg>
+            <h3>逐张选图</h3>
+            <p>先看缩略图，再勾选要保存的照片。选图时其他任务照常继续。</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M4 15A12 12 0 1 1 6 23M4 7v8h7"/>
+              <path d="M16 9v8l5 3"/>
+            </svg>
+            <h3>队列恢复</h3>
+            <p>下载记录保存在本机，重新打开应用就能接着处理未完成的任务。</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="m16 3 11 4v8q0 9-11 14Q5 24 5 15V7Z"/>
+              <path d="m11 16 3 3 7-7"/>
+            </svg>
+            <h3>无需登录</h3>
+            <p>只需联网，无广告、无第三方统计，无需授予整个相册的访问权限。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="guide" id="usage" aria-labelledby="usage-title">
+      <div class="wrap guide-layout">
+        <div class="gallery-sample">
+          <img src="selection.webp" width="717" height="902" loading="lazy" alt="图文作品选择界面，已勾选的照片右上角有绿色对勾">
+        </div>
+        <div>
+          <p class="kicker"><svg class="icon" aria-hidden="true"><use href="#leaf"/></svg>使用方法</p>
+          <h2 id="usage-title">从分享链接到手机相册</h2>
+          <ol class="steps">
+            <li>
+              <h3>复制或分享作品</h3>
+              <p>在抖音复制分享链接或整段文案，也可以在系统分享菜单中选择「视频下载助手」。</p>
+            </li>
+            <li>
+              <h3>开始下载</h3>
+              <p>粘贴后点「开始下载」。视频会自动保存到 <code>Movies/Douyin</code>。下载时请保持应用在前台。</p>
+            </li>
+            <li>
+              <h3>图文可以挑着存</h3>
+              <p>图片默认全选，轻点缩略图取消勾选。点「保存所选」后，可在 <code>Pictures/Douyin</code> 找到照片。</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section class="wrap info" aria-label="安装与更新">
+      <div id="install">
+        <h2>安装说明</h2>
+        <h3>已安装 GitHub 旧版？</h3>
+        <p>v1.2.0 更换了签名，无法直接覆盖安装 v1.1.5 等旧版。请先完成待保存的任务，记下需要保留的链接，再卸载旧版。<strong>卸载会清空应用内的队列、选图和临时文件</strong>，已保存到系统相册的照片和视频会保留。</p>
+        <h3>首次安装或已卸载旧版</h3>
+        <p>在 Android 10 及以上设备上<a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.0/VideoSaver-v1.2.0.apk">下载 v1.2.0 APK</a>。打开文件，按系统提示允许当前来源安装应用，确认安装即可。</p>
+        <details>
+          <summary>核对 APK 的 SHA-256</summary>
+          <code>6b6921e6ba7ec51c3c3a2dc71362969f6b4237262ba90fef1a3913f661af0d1d</code>
+        </details>
+      </div>
+      <div id="changelog">
+        <h2>更新日志</h2>
+        <dl>
+          <dt><a href="https://github.com/fengshaw1/VideoSaver/releases/tag/v1.2.0">v1.2.0</a> <span>最新版本</span></dt>
+          <dd>换上双叶下载图标，首页、队列和选图界面采用新配色，随系统切换浅色与深色。优化大字号布局，更新安装签名。</dd>
+          <dt>v1.1.5</dt>
+          <dd>用蓝色标出「写入相册」，便于区分下载和保存进度。</dd>
+          <dt>v1.1.4</dt>
+          <dd>简化首页，遇到临时网络中断时自动重试视频下载。</dd>
+          <dt>v1.1.3</dt>
+          <dd>修复下载过程中短暂显示失败的问题。</dd>
+          <dt>v1.1.2</dt>
+          <dd>支持视频和图文保存、逐张选图与本地下载记录。</dd>
+        </dl>
+        <a class="more" href="https://github.com/fengshaw1/VideoSaver/releases">查看全部版本 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="icon.svg" width="28" height="28" alt="" aria-hidden="true">
-        <span>视频下载助手（VideoSaver）</span>
+  <footer>
+    <div class="wrap">
+      <p>本应用为非官方开源工具，与抖音官方无关。仅限保存你有权使用的公开作品，请遵守平台规则和版权要求。分享页改版、内容删除或访问限制可能导致解析失败。清晰度及水印以源站返回的内容为准。</p>
+      <div class="footer-line">
+        <a href="#top"><img src="icon.svg?v=1.2.0" width="30" height="30" alt="">VideoSaver</a>
+        <span>made by ShawFrank</span>
+        <a href="https://github.com/fengshaw1/VideoSaver">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <p class="footer-credit">made by ShawFrank</p>
-      <p class="footer-copy">© 2026 ShawFrank · 保留所有权利。仅用于保存你有权下载和使用的公开作品。</p>
     </div>
   </footer>
-
-  <script>
-    (function () {
-      var toggle = document.getElementById('navToggle');
-      var nav = document.getElementById('siteNav');
-      if (!toggle || !nav) return;
-
-      function closeNav() {
-        nav.classList.remove('is-open');
-        toggle.classList.remove('is-active');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-label', '打开导航菜单');
-      }
-
-      toggle.addEventListener('click', function () {
-        var open = nav.classList.toggle('is-open');
-        toggle.classList.toggle('is-active', open);
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
-      });
-
-      nav.addEventListener('click', function (event) {
-        if (event.target.closest('a')) closeNav();
-      });
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') closeNav();
-      });
-    })();
-  </script>
+  <dialog aria-labelledby="scan-title">
+    <button class="close" aria-label="关闭二维码" type="button"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="scan-title">用手机打开下载页</h2>
+    <img src="qr.png" width="246" height="246" alt="视频下载助手 GitHub Pages 下载页二维码">
+    <p>用 Android 手机扫码，查看安装说明并下载 APK。</p>
+  </dialog>
 </body>
 </html>

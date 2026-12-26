@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="650" viewBox="0 0 680 650" fill="none">
+  <defs>
+    <linearGradient id="air" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#e6facb"/><stop offset="1" stop-color="#aff2d5"/>
+    </linearGradient>
+    <linearGradient id="lime" x2=".4" y2="1">
+      <stop stop-color="#c9f76f"/><stop offset=".56" stop-color="#91de51"/><stop offset="1" stop-color="#44bd79"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2=".6" y2=".9">
+      <stop stop-color="#60e6b3"/><stop offset=".45" stop-color="#26c69a"/><stop offset="1" stop-color="#00836c"/>
+    </linearGradient>
+    <linearGradient id="pine" x1=".7" y1="0" x2=".2" y2=".9">
+      <stop stop-color="#20c491"/><stop offset="1" stop-color="#00705f"/>
+    </linearGradient>
+    <linearGradient id="mint" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#b4f5ca"/><stop offset="1" stop-color="#50d8a7"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#057760" stop-opacity=".3"/><stop offset="1" stop-color="#057760" stop-opacity="0"/>
+    </radialGradient>
+    <path id="spark" d="M0-20Q1-2 16 0Q1 2 0 20Q-1 2-16 0Q-1-2 0-20"/>
+  </defs>
+  <circle cx="347" cy="334" r="253" fill="url(#air)"/>
+  <path d="M102 236C168 42 439 1 565 161M608 295A271 271 0 0 1 584 457M155 531Q118 498 102 452" stroke="#7bd7af" stroke-width="1.5" stroke-dasharray="5 10" stroke-linecap="round"/>
+  <ellipse cx="347" cy="567" rx="309" ry="39" fill="url(#shadow)"/>
+
+  <!-- A canopy built from the two leaves on the app icon. -->
+  <path d="M240 505C117 377 112 229 159 137C266 218 290 313 240 505" fill="url(#lime)"/>
+  <path d="M159 137Q149 267 244 480Q206 261 159 137" fill="#fff" opacity=".15"/>
+  <path d="M171 181Q182 290 229 403M180 242L203 216M196 301L159 267" stroke="#f6ffe0" stroke-width="2.4" stroke-linecap="round" opacity=".72"/>
+  <path d="M271 536C111 515 51 422 27 279C177 288 262 380 271 536" fill="url(#jade)"/>
+  <path d="M27 279Q220 378 271 536Q237 323 27 279" fill="#fff" opacity=".13"/>
+  <path d="M59 310C116 347 197 411 254 510M114 350L110 316M160 393L85 384M190 427L189 376" stroke="#eaffdf" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <path d="M241 549C182 556 114 551 79 473Q173 435 241 549" fill="url(#lime)"/>
+  <path d="M109 485Q185 499 227 540M157 500L139 510" stroke="#fff" stroke-opacity=".8" stroke-width="2.4" stroke-linecap="round"/>
+
+  <path d="M425 464C366 286 448 178 607 127C626 291 564 400 425 464" fill="url(#mint)"/>
+  <path d="M607 127Q501 216 425 464Q377 234 607 127" fill="#fff" opacity=".2"/>
+  <path d="M579 171C506 260 470 333 430 446M540 226L535 174M508 279L569 253M470 351L530 324" stroke="#fff" stroke-opacity=".75" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M395 536C426 417 513 339 655 330Q635 539 395 536" fill="url(#lime)"/>
+  <path d="M395 536Q530 380 655 330Q488 349 395 536" fill="#fff" opacity=".22"/>
+  <path d="M625 354Q531 403 417 518M545 406L551 370M481 458L551 446M574 386L621 384" stroke="#f5ffdb" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M404 553Q475 446 609 481Q552 587 404 553" fill="url(#pine)"/>
+  <path d="M404 553Q489 494 609 481Q484 448 404 553" fill="#fff" opacity=".12"/>
+  <path d="M577 494Q511 506 440 538M513 511L538 523" stroke="#baffd8" stroke-width="2.3" stroke-linecap="round"/>
+
+  <g fill="url(#lime)">
+    <path d="M41 195Q88 187 103 239Q59 241 41 195"/>
+    <path d="M495 116Q491 68 546 53Q548 104 495 116"/>
+    <path d="M630 286Q632 253 669 251Q664 284 630 286"/>
+  </g>
+  <path d="M96 242Q80 219 57 205M502 108L533 69" stroke="#fff" stroke-width="1.6" opacity=".62"/>
+  <use href="#spark" x="109" y="117" fill="#13ba8d"/>
+  <use href="#spark" x="616" y="75" fill="#97d841"/>
+  <use href="#spark" transform="translate(78 437) scale(.75)" fill="#2fb68b"/>
+  <use href="#spark" transform="translate(575 298) scale(.75)" fill="#f9fff8"/>
+  <use href="#spark" transform="translate(633 459) scale(.62)" fill="#16b585"/>
+  <circle cx="69" cy="148" r="5" fill="#9fdc59"/>
+  <circle cx="573" cy="114" r="4" fill="#2eb493"/>
+  <circle cx="642" cy="199" r="6" fill="#9decbd"/>
+  <circle cx="27" cy="454" r="5" fill="#b8e55f"/>
+</svg>
