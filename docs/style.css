@@ -381,11 +381,15 @@ dialog p { font-size: 15px; }
   .footer-line span { order: 1; width: 100%; }
 }
 
-@media (max-width: 370px) {
+@media (max-width: 390px) {
   .wrap { width: 91%; }
   .navbar { gap: 4px; }
   .brand { gap: 7px; }
   .github { padding: 7px 10px; }
+  .github .icon { display: none; }
+}
+
+@media (max-width: 370px) {
   .lead { font-size: 14px; }
   .specs span::before { margin-inline: 5px; }
   .upgrade { font-size: 12px; }

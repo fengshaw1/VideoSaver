@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>视频下载助手 VideoSaver · 把喜欢的瞬间存进相册</title>
-  <meta name="description" content="复制抖音分享链接，批量保存公开视频，逐张挑选图文里的照片。VideoSaver 是一款免费、开源的 Android 应用，无需登录。">
+  <title>青禾视频下载助手 VideoSaver · 把喜欢的瞬间存进相册</title>
+  <meta name="description" content="复制抖音分享链接，批量保存公开视频，逐张挑选图文里的照片。青禾视频下载助手是一款免费、开源的 Android 应用，无需登录。">
   <meta name="theme-color" content="#f6fcf8">
-  <meta property="og:title" content="视频下载助手 · VideoSaver">
+  <meta property="og:title" content="青禾视频下载助手 · VideoSaver">
   <meta property="og:description" content="把喜欢的瞬间存进相册。支持批量视频下载、逐张选图和本地队列恢复。">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://fengshaw1.github.io/VideoSaver/preview.png">
+  <meta property="og:image" content="https://fengshaw1.github.io/VideoSaver/preview.png?v=1.2.1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="视频下载助手的双叶图标与 Android 首页预览">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=1.2.0">
+  <meta property="og:image:alt" content="青禾视频下载助手的双叶图标与 Android 首页预览">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=1.2.1">
   <link rel="apple-touch-icon" href="touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=1.2.0">
+  <link rel="stylesheet" href="style.css?v=1.2.1">
   <script src="site.js" defer></script>
 </head>
 <body id="top">
@@ -31,8 +31,8 @@
   <header>
     <div class="wrap navbar">
       <a href="#top" class="brand">
-        <img src="icon.svg?v=1.2.0" width="44" height="44" alt="">
-        <span>视频下载助手<small lang="en">VideoSaver</small></span>
+        <img src="icon.svg?v=1.2.1" width="44" height="44" alt="">
+        <span>青禾视频下载助手<small lang="en">VideoSaver</small></span>
       </a>
       <button class="menu" type="button" aria-label="导航菜单" aria-expanded="false" aria-controls="links" hidden>
         <span></span><span></span>
@@ -55,7 +55,7 @@
         <div class="copy">
           <a class="version" href="#changelog">
             <svg class="icon" aria-hidden="true"><use href="#leaf"/></svg>
-            v1.2.0 <span>全新配色与图标</span>
+            v1.2.1 <span>应用更名</span>
             <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
           </a>
           <h1 id="title">把喜欢的瞬间<span>存进相册<em>。</em>
@@ -65,7 +65,7 @@
           </span></h1>
           <p class="lead">复制抖音分享链接，批量保存公开视频。<br>遇到图文作品，挑出喜欢的几张就能保存。</p>
           <div class="actions">
-            <a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.0/VideoSaver-v1.2.0.apk" class="primary" aria-describedby="upgrade-note">
+            <a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.1/VideoSaver-v1.2.1.apk" class="primary" aria-describedby="upgrade-note">
               <svg class="icon" aria-hidden="true"><use href="#get"/></svg>下载 Android 版
             </a>
             <a class="scan" href="qr.png" aria-haspopup="dialog">
@@ -75,15 +75,15 @@
           <p class="specs">Android 10 及以上<span>APK 2.6 MB</span><span>免费开源</span></p>
           <p class="upgrade" id="upgrade-note">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></svg>
-            <span>旧版签名不同，无法直接覆盖安装。<a href="#install">安装说明</a></span>
+            <span>v1.2.0 可直接升级，更早版本无法覆盖。<a href="#install">安装说明</a></span>
           </p>
         </div>
         <div class="showcase" role="group" aria-label="应用界面预览">
           <img class="grove" src="grove.svg" width="680" height="650" alt="">
           <div class="phone" id="phone">
-            <img src="screenshot.webp" width="810" height="1800" alt="浅色首页，包含分享链接输入框、粘贴和开始下载按钮、下载队列" fetchpriority="high">
+            <img src="screenshot.webp?v=1.2.1" width="810" height="1800" alt="青禾视频下载助手浅色首页，包含分享链接输入框、粘贴和开始下载按钮、下载队列" fetchpriority="high">
             <img src="gallery.webp" width="810" height="1800" alt="图文选图示例，六张风景插画中勾选了四张" hidden>
-            <img src="dark.webp" width="810" height="1800" alt="深色首页，用深绿色背景和高对比度文字显示下载任务" hidden>
+            <img src="dark.webp?v=1.2.1" width="810" height="1800" alt="青禾视频下载助手深色首页，用深绿色背景和高对比度文字显示下载任务" hidden>
           </div>
           <div class="screens" role="group" aria-label="切换界面预览" hidden>
             <button type="button" aria-controls="phone" aria-pressed="true">首页</button>
@@ -144,7 +144,7 @@
           <ol class="steps">
             <li>
               <h3>复制或分享作品</h3>
-              <p>在抖音复制分享链接或整段文案，也可以在系统分享菜单中选择「视频下载助手」。</p>
+              <p>在抖音复制分享链接或整段文案，也可以在系统分享菜单中选择「青禾视频下载助手」。</p>
             </li>
             <li>
               <h3>开始下载</h3>
@@ -161,19 +161,23 @@
     <section class="wrap info" aria-label="安装与更新">
       <div id="install">
         <h2>安装说明</h2>
-        <h3>已安装 GitHub 旧版？</h3>
-        <p>v1.2.0 更换了签名，无法直接覆盖安装 v1.1.5 等旧版。请先完成待保存的任务，记下需要保留的链接，再卸载旧版。<strong>卸载会清空应用内的队列、选图和临时文件</strong>，已保存到系统相册的照片和视频会保留。</p>
+        <h3>已安装 v1.2.0</h3>
+        <p>直接安装新版即可，无需卸载。应用更名为「青禾视频下载助手」，签名不变，下载队列和选图记录会保留。</p>
+        <h3>已安装 v1.1.5 或更早版本</h3>
+        <p>这些旧版与新版签名不同，无法直接覆盖安装。请先完成待保存的任务，记下需要保留的链接，再卸载旧版。<strong>卸载会清空应用内的队列、选图和临时文件</strong>，已保存到系统相册的照片和视频会保留。</p>
         <h3>首次安装或已卸载旧版</h3>
-        <p>在 Android 10 及以上设备上<a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.0/VideoSaver-v1.2.0.apk">下载 v1.2.0 APK</a>。打开文件，按系统提示允许当前来源安装应用，确认安装即可。</p>
+        <p>在 Android 10 及以上设备上<a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.1/VideoSaver-v1.2.1.apk">下载 v1.2.1 APK</a>。打开文件，按系统提示允许当前来源安装应用，确认安装即可。</p>
         <details>
           <summary>核对 APK 的 SHA-256</summary>
-          <code>6b6921e6ba7ec51c3c3a2dc71362969f6b4237262ba90fef1a3913f661af0d1d</code>
+          <code>1955d91527486b6e38a3e7feecb6d4efcdb235559097759a3e50d922c74f9551</code>
         </details>
       </div>
       <div id="changelog">
         <h2>更新日志</h2>
         <dl>
-          <dt><a href="https://github.com/fengshaw1/VideoSaver/releases/tag/v1.2.0">v1.2.0</a> <span>最新版本</span></dt>
+          <dt><a href="https://github.com/fengshaw1/VideoSaver/releases/tag/v1.2.1">v1.2.1</a> <span>最新版本</span></dt>
+          <dd>应用更名为「青禾视频下载助手」，优化小屏幕和大字号下的标题排版。v1.2.0 可直接升级。</dd>
+          <dt><a href="https://github.com/fengshaw1/VideoSaver/releases/tag/v1.2.0">v1.2.0</a></dt>
           <dd>换上双叶下载图标，首页、队列和选图界面采用新配色，随系统切换浅色与深色。优化大字号布局，更新安装签名。</dd>
           <dt>v1.1.5</dt>
           <dd>用蓝色标出「写入相册」，便于区分下载和保存进度。</dd>
@@ -192,7 +196,7 @@
     <div class="wrap">
       <p>本应用为非官方开源工具，与抖音官方无关。仅限保存你有权使用的公开作品，请遵守平台规则和版权要求。分享页改版、内容删除或访问限制可能导致解析失败。清晰度及水印以源站返回的内容为准。</p>
       <div class="footer-line">
-        <a href="#top"><img src="icon.svg?v=1.2.0" width="30" height="30" alt="">VideoSaver</a>
+        <a href="#top"><img src="icon.svg?v=1.2.1" width="30" height="30" alt="">青禾视频下载助手</a>
         <span>made by ShawFrank</span>
         <a href="https://github.com/fengshaw1/VideoSaver">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
@@ -201,7 +205,7 @@
   <dialog aria-labelledby="scan-title">
     <button class="close" aria-label="关闭二维码" type="button"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     <h2 id="scan-title">用手机打开下载页</h2>
-    <img src="qr.png" width="246" height="246" alt="视频下载助手 GitHub Pages 下载页二维码">
+    <img src="qr.png" width="246" height="246" alt="青禾视频下载助手 GitHub Pages 下载页二维码">
     <p>用 Android 手机扫码，查看安装说明并下载 APK。</p>
   </dialog>
 </body>

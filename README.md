@@ -2,19 +2,20 @@
   <img src="docs/touch-icon.png" width="88" height="88" alt="双叶下载图标">
 </p>
 
-<h1 align="center">视频下载助手 · VideoSaver</h1>
+<h1 align="center">青禾视频下载助手 · VideoSaver</h1>
 
 <p align="center">
   <a href="https://fengshaw1.github.io/VideoSaver/">下载与使用说明</a> ·
-  <a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.0/VideoSaver-v1.2.0.apk">下载 v1.2.0 APK</a> ·
+  <a href="https://github.com/fengshaw1/VideoSaver/releases/download/v1.2.1/VideoSaver-v1.2.1.apk">下载 v1.2.1 APK</a> ·
   <a href="https://github.com/fengshaw1/VideoSaver/releases">所有版本</a>
 </p>
 
 复制抖音分享链接或整段文案，批量保存公开视频，或从图文作品中逐张挑选照片。应用使用 Kotlin、Jetpack Compose 和 Material 3 开发，支持 Android 10 及以上版本，无需登录。
 
 > [!IMPORTANT]
-> **v1.2.0 改用本机签名，无法直接覆盖安装 GitHub 上的 v1.1.5 等旧版。**
-> 请先完成未保存的任务，另存需要保留的链接，再卸载旧版并安装新版。卸载会清空应用内的队列记录、选图状态和临时文件，已保存到系统相册的视频和图片会保留。
+> **已安装 v1.2.0 的用户可直接升级到 v1.2.1，无需卸载。** 应用更名为「青禾视频下载助手」，签名和包名保持不变，下载队列和选图记录会保留。
+>
+> **v1.1.5 及更早版本签名不同，无法直接覆盖安装。** 请先完成未保存的任务，另存需要保留的链接，再卸载旧版并安装新版。卸载会清空应用内的队列记录、选图状态和临时文件，已保存到系统相册的视频和图片会保留。
 
 <p align="center">
   <img src="docs/screenshot.webp" width="30%" alt="浅色首页">
@@ -24,15 +25,15 @@
 
 ## 安装
 
-1. 在 Android 10（API 29）或更高版本的手机上打开 [v1.2.0 发布页](https://github.com/fengshaw1/VideoSaver/releases/tag/v1.2.0)，下载 `VideoSaver-v1.2.0.apk`（约 2.6 MB）。
+1. 在 Android 10（API 29）或更高版本的手机上打开 [v1.2.1 发布页](https://github.com/fengshaw1/VideoSaver/releases/tag/v1.2.1)，下载 `VideoSaver-v1.2.1.apk`（约 2.6 MB）。
 2. 打开 APK。若系统询问，允许当前浏览器或文件管理器安装此应用，然后确认安装。
-3. 打开「视频下载助手」。新版采用双叶图标和青绿色界面，随系统切换浅色与深色。
+3. 打开「青禾视频下载助手」。新版采用双叶图标和青绿色界面，随系统切换浅色与深色。
 
-此版本的 `versionCode` 为 8，使用本机 Android 调试密钥签名，供个人侧载。APK 的 SHA-256 为 `6b6921e6ba7ec51c3c3a2dc71362969f6b4237262ba90fef1a3913f661af0d1d`。
+此版本的 `versionCode` 为 9，使用本机 Android 调试密钥签名，供个人侧载。APK 的 SHA-256 为 `1955d91527486b6e38a3e7feecb6d4efcdb235559097759a3e50d922c74f9551`。
 
 ## 使用
 
-1. 在抖音复制一条或多条分享链接，也可以在系统分享菜单中选择「视频下载助手」。
+1. 在抖音复制一条或多条分享链接，也可以在系统分享菜单中选择「青禾视频下载助手」。
 2. 粘贴或检查分享过来的文字，点「开始下载」。视频会自动保存到 `Movies/Douyin/`。
 3. 图文作品会先显示缩略图。图片默认全选，轻点缩略图可切换勾选状态。点「保存所选」后，在 `Pictures/Douyin/` 查看照片。
 4. 下载期间请保持应用在前台。有任务正在处理时，屏幕会保持点亮。
